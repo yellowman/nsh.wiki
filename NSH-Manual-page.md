@@ -3446,10 +3446,9 @@ ISBN 0672324903.
 # AUTHORS
 
 This shell was originally designed and written by
-Chris Cappuccio &lt;[chris@nmedia.net](mailto:chris@nmedia.net)&gt;,
+Chris Cappuccio ,
 and is now co-maintained by
-Stefan Sperling &lt;[stsp@ and](mailto:stsp@ and)&gt;
-Tom Smyth &lt;[tom.smyth@wirelessconnect.eu](mailto:tom.smyth@wirelessconnect.eu)&gt;.
+Stefan Sperling and Tom Smyth.
 
 # BUGS
 
