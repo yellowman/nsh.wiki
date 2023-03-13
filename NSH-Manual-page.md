@@ -225,15 +225,17 @@ displays the purpose of the specified command.
 
 -	E.g. display help for all available commands.
 
-		nsh/help
+		nsh(p)/help
 		% Commands may be abbreviated.
 		% Commands are:
+		
 		  hostname      Set system hostname
 		  interface     Modify interface parameters
 		  rtable        Routing table switch
 		  group         Modify group attributes
 		  arp           Static ARP set
 		  ndp           Static NDP set
+		  nameserver    set or remove static DNS nameservers
 		  bridge        Modify bridge parameters
 		  show          Show system information
 		  ip            Set IP networking parameters
@@ -270,7 +272,6 @@ displays the purpose of the specified command.
 		  tftp-proxy    tftp-proxy server control
 		  tftp          TFTP server control
 		  resolv        Resolver configuration control
-		  nameserver    set or remove static DNS nameservers
 		  motd          Message of-the-day
 		  inet          Inet super-server control
 		  ping          Send IPv4 ICMP echo request
@@ -288,6 +289,7 @@ displays the purpose of the specified command.
 		  !             Invoke a subshell
 		  ?             Print help information
 		  quit          Close current connection
+		nsh(p)/
 
 **hostname**
 \[*hostname*]
@@ -1138,14 +1140,13 @@ is disabled then the
 resolv.conf(5)
 file must be maintained manually.
 
+\[no]
 **nameserver**
 *IP-address1*
 \[*IP-address2 ... IP-address5*]
 
-**no nameserver**
-
 Configure static DNS name resolution servers used by the system.
-Up to 5 IPv4 and/or IPv6
+Up to 5 IPv4 and/or IPv6.
 *IP-address*
 arguments can be specified, which will then be added to
 resolv.conf(5)
@@ -1315,7 +1316,7 @@ It is useful during a diagnostic and troubleshooting session.
 		% Diagnostic mode disabled
 
 **show**
-\[hostname | interface | route | route6 | sadb | arp | ndp | vlan | kernel | bgp | ospf | ospf6 |eigrp | rip | ldp | ike | ipsec | dvmrp | relay | dhcp | smtp | ldap | monitor | version | users | running-config | startup-config |? | help]
+\[hostname | interface | autoconf | route | route6 | sadb | arp | ndp | vlan | kernel | bgp | ospf | ospf6 | eigrp | rip | ldp | ike | ipsec | dvmrp | relay | dhcp | smtp | ldap | monitor | version | users | running-config | startup-config |? | help]
 
 The main diagnostic and informational command is 'show'.
 show without arguments  displays the available diagnostic show sub commands.
@@ -1328,12 +1329,14 @@ show without arguments  displays the available diagnostic show sub commands.
 		
 		  hostname        Router hostname
 		  interface       Interface config
+		  autoconf        IPv4/IPv6 autoconf state
 		  route           IPv4 route table or route lookup
 		  route6          IPv6 route table or route lookup
 		  sadb            Security Association Database
 		  arp             ARP table
 		  ndp             NDP table
 		  vlan            802.1Q/802.1ad VLANs
+		  bridge          Ethernet bridges
 		  kernel          Kernel statistics
 		  bgp             BGP information
 		  ospf            OSPF information
@@ -1354,7 +1357,7 @@ show without arguments  displays the available diagnostic show sub commands.
 		  running-config  Operating configuration
 		  startup-config  Startup configuration
 		  ?               Options
-		
+		nsh(p)/
 
 **show hostname**
 
@@ -1483,11 +1486,27 @@ Display information about a specific interface.
 		    media autoselect
 		
 
+**show autoconf**
+
+Display the interfaces on the system that are dynamically configured and the
+current state and configured settings such as IP addresses, routes
+nameservers and the server that the system recieved the autoconf settings from
+
+e.g. list current autoconfiguration state of the system.
+
+	nsh(p)/show autoconf
+	em0 [Bound]
+		inet 10.0.2.15 netmask 255.255.255.0
+		default gateway 10.0.2.2
+		nameservers 10.0.0.1 192.168.0.1
+		lease 17 hours
+		dhcp server 10.0.2.2
+
 **show route**
 
-Display a dump of the kernel routing table, including ARP entries.
+Display a dump of the kernel's IPv4 routing table, including ARP entries.
 
-e.g. display contents of the routing table.
+e.g. display contents of the IPv4 routing table.
 
 	nsh/show route
 	Flags: U - up, G - gateway, H - host, L - link layer, R - reject (unreachable),
@@ -1495,16 +1514,16 @@ e.g. display contents of the routing table.
 	
 	% IPv4 routing table:
 	
-	Destination        Gateway            Flags     Refs  Packets    Mtu  Interface
-	0.0.0.0/0          172.20.1.1         UGS         3     57502      -   sis0
-	127.0.0.0/8        127.0.0.1          UGRS        0         0  33224   lo0
-	127.0.0.1          127.0.0.1          UH          2        12  33224   lo0
-	172.20.1.0/24      link#1             U           0         0      -   sis0
-	172.20.1.1         8:0:20:71:22:e7    UHL         1         0      -   sis0
-	172.20.1.2         127.0.0.1          UGHS        0         0  33224   lo0
-	172.20.1.23        link#1             UHL         1      1764      -   sis0
-	172.20.1.255       link#1             UHL         2      1555      -   sis0
-	224.0.0.0/4        127.0.0.1          URS         0         0  33224   lo0
+	Destination     Gateway           Flags  Refs  Packets    Mtu  Interface
+	0.0.0.0/0       172.20.1.1        UGS      3     57502      -   sis0
+	127.0.0.0/8     127.0.0.1         UGRS     0         0  33224   lo0
+	127.0.0.1       127.0.0.1         UH       2        12  33224   lo0
+	172.20.1.0/24   link#1            U        0         0      -   sis0
+	172.20.1.1      8:0:20:71:22:e7   UHL      1         0      -   sis0
+	172.20.1.2      127.0.0.1         UGHS     0         0  33224   lo0
+	172.20.1.23     link#1            UHL      1      1764      -   sis0
+	172.20.1.255    link#1            UHL      2      1555      -   sis0
+	224.0.0.0/4     127.0.0.1         URS      0         0  33224   lo0
 
 -	The destination column is simply the destination network which the route
 	describes.
@@ -1531,17 +1550,351 @@ e.g. display contents of the routing table.
 	S - static
 	  This is a static route set by a user
 
+**show route6**
+
+Display a dump of the kernel's IPv6 routing table, including neighbour entries.
+
+e.g. display contents of the IPv6 routing table.
+
+	nsh(p)/show route6
+	Flags: U - up, G - gateway, H - host, L - link layer, R - reject (unreachable),
+	       D - dynamic, S - static, T - MPLS, c - CLONED, l - LOCAL
+	
+	% IPv6:
+	Destination         Gateway        Flags    Refs    Use    Mtu  Interface
+	::/96               ::1            UGRS        0      0  32768   lo0
+	::1                 ::1            UH         10     20  32768   lo0
+	::ffff:0.0.0.0/96   ::1            UGRS        0      0  32768   lo0
+	2002::/24           ::1            UGRS        0      0  32768   lo0
+	2002:7f00::/24      ::1            UGRS        0      0  32768   lo0
+	2002:e000::/20      ::1            UGRS        0      0  32768   lo0
+	2002:ff00::/24      ::1            UGRS        0      0  32768   lo0
+	fe80::/10           ::1            UGRS        0      0  32768   lo0
+	fec0::/10           ::1            UGRS        0      0  32768   lo0
+	fe80::1%lo0         fe80::1%lo0    UH          0      0  32768   lo0
+	ff01::/16           ::1            UGRS        0      0  32768   lo0
+	ff01::%lo0/32       fe80::1%lo0    U           0      1  32768   lo0
+	ff02::/16           ::1            UGRS        0      0  32768   lo0
+	ff02::%lo0/32       fe80::1%lo0    U           0      1  32768   lo0
+	nsh(p)/
+
+**show sadb**
+
+Display the IPSEC security association database of the system.
+
+**show arp**
+
+Display Address Resolution Protocol table of the system, listing
+IPv4 to layer2 mac-address entries, the interfaces they were learned on and the
+expiry of each interfaces.
+Locally configured IPv4 addresses appear as permanent arp entries.
+
+e.g. display contents of the arp table.
+
+	nsh(p)/show arp
+	Host           Ethernet Address   Netif Expire     Flags
+	10.0.2.2       52:54:00:12:35:02    em0 2m14s
+	10.0.2.15      08:00:27:bd:cb:77    em0 permanent  l
+	nsh(p)/
+
+**show ndp**
+
+Display Neighbour Discovery Protocol NDP table.
+Neighbour Discovery Protocol database of the system, listing
+IPv6 to layer2 mac-address entries, the interfaces they were learned on and the
+expiry of each interfaces.
+Locally configured IPv6 addresses appear as permanent ndp entries.
+
+e.g. display contents of the ndp table.
+
+	nsh(p)/show ndp
+	Neighbor                       Linklayer Address   Netif Expire    S Flags
+	fe80::a00:27ff:febd:cb77%em0   08:00:27:bd:cb:77     em0 permanent R l
+	fe80::cafe:babe:beef:face%em0  52:54:00:12:35:02     em0 17m03s
+	nsh(p)/
+
+**show vlan**
+\[vlan-id]
+
+Display all virtual local area network interfaces configured on the system.
+Lists the vlans parent interfaces, any layer2 forwarding device the interface
+is a member of and the vlan interface description.
+expiry of each interfaces.
+
+e.g. display all vlan interfaces on the system
+
+	nsh(p)/show vlan
+	% Interface  Tag   Status  Type     Parent    Bridge     Description
+	  vlan100    100   up      802.1Q   em0       bridge100  Stefans-LAN
+	  vlan200    200   up      802.1Q   vether200 veb200     Chris-C-LAN
+	nsh(p)/
+
+e.g. display information on all vlans with vnetid/tag of 200.
+
+	nsh(p)/show vlan 200
+	% Interface  Tag   Status  Type     Parent    Bridge   Description
+	  vlan200    200   up      802.1Q   vether200 veb200   Chris-C-LAN
+	nsh(p)/
+
+**show bridge**
+\[bridge-interface | veb-interace | tpmr-interface]
+
+Without specifying an argument, it displays all layer2 forwarding
+devices configured on the system, and all members of each layer2
+forwarding device, and any description of the layer2 forwarding
+device.
+Layer 2 forwarding devices supported by this command include
+bridge(4)
+standard bridge,
+veb(4)
+virtual ethernet bridge
+and the
+tpmr(4)
+two port mac relay device.
+
+e.g. Display all layer2 forwarding devices and their member ports
+
+	nsh(p)/show bridge
+	% Bridge    Status  Member Interfaces
+	  bridge1   down
+	            Description: -
+	  bridge100 up      vlan100
+	            Description: Tom-Smyths-Bridge
+	  veb200    up      vlan200
+	            Description: Chris-Cappuccios-Bridge
+	  tpmr102   up      vether1102 vether2102
+	            Description: dlg-bridge
+	nsh(p)/
+
+e.g. Display the information the tpmr102 layer2 forwarding device
+
+	nsh(p)/show bridge tpmr102
+	% Bridge    Status  Member Interfaces
+	  tpmr102   up      vether1102 vether2102
+	            Description: 2PortMacRelay-bridge-102
+
+**show kernel**
+\[*ip* | *ah* | *esp* | *tcp* | *icmp* | *igmp* | *ipcomp* | *route* | *carp* | *mbuf* | *pf*]
+
+Display kernel statistics available for query.
+Display kernel statistics as selected by the argument.
+Executing show kernel without an argument lists all available statistics
+
+e.g. show available kernel statistics.
+
+	nsh(p)/show kernel
+	% Arguments may be abbreviated
+	
+	  show kernel ip     Internet Protocol statistics
+	  show kernel ah     Authentication Header statistics
+	  show kernel esp    Encapsulated Security Payload statistics
+	  show kernel tcp    Transmission Control Protocol statistics
+	  show kernel udp    Unreliable Datagram Protocol statistics
+	  show kernel icmp   Internet Control Message Protocol statistics
+	  show kernel igmp   Internet Group Management Protocol statistics
+	  show kernel ipcomp IP Compression statistics
+	  show kernel route  Routing statistics
+	  show kernel carp   Common Address Redundancy Protocol statistics
+	  show kernel mbuf   Packet memory buffer statistics
+	  show kernel pf     Packet Filter statistics
+	nsh(p)/
+
+e.g. show packet filter kernel statistics
+
+	nsh(p)/show kernel pf
+	% pf statistics:
+	Status: Enabled for 0 days 23:58:32              Debug: err
+	
+	State Table                          Total             Rate
+	  current entries                        7
+	  half-open tcp                          0
+	  searches                          284973            3.3/s
+	  inserts                              836            0.0/s
+	  removals                             829            0.0/s
+	Counters
+	  match                                841            0.0/s
+	  bad-offset                             0            0.0/s
+	  fragment                               0            0.0/s
+	  short                                  0            0.0/s
+	  normalize                              0            0.0/s
+	  memory                                 0            0.0/s
+	  bad-timestamp                          0            0.0/s
+	  congestion                             0            0.0/s
+	  ip-option                              1            0.0/s
+	  proto-cksum                            0            0.0/s
+	  state-mismatch                         0            0.0/s
+	  state-insert                           0            0.0/s
+	  state-limit                            0            0.0/s
+	  src-limit                              0            0.0/s
+	  synproxy                               0            0.0/s
+	  translate                              0            0.0/s
+	  no-route                               0            0.0/s
+	nsh(p)/
+
+**show bgp**
+\[*announced* | *interfaces* | *nexthop* | *summary* | *rib* | *neighbor* | *ip*]
+
+Display status for
+bgpd(8)
+Border Gateway Protocol BGPv4 dynamic routing on this system.
+e.g. show bgp
+
+	nsh(p)/show bgp
+	% Arguments may be abbreviated
+	
+	  show bgp announced  All announced networks information
+	  show bgp interfaces Interface states information
+	  show bgp nexthop    BGP nexthop routes information
+	  show bgp summary    Neighbor session states and counters information
+	  show bgp rib        Routing Information Base information
+	  show bgp neighbor   Detailed peer information
+	  show bgp ip         IP BGP information
+	nsh(p)/
+
+**show ospf**
+\[*fib* | *database* | *interfaces* | *neighbor* | *rib* | *summary*]
+
+Display the state of
+ospfd(8)
+Open Shortest Path First OSPF dynamic links state routing
+protocol for IPv4 on this system.
+
+	nsh(p)/show ospf
+	% Arguments may be abbreviated
+	
+	  show ospf fib        Forward Information Base information
+	  show ospf database   Link State Database information
+	  show ospf interfaces Interface information
+	  show ospf neighbor   Neighbor information
+	  show ospf rib        Routing Information Base information
+	  show ospf summary    Summary information
+	nsh(p)/
+
+**show ospf6**
+\[*fib* | *database* | *interfaces* | *neighbor* | *rib* | *summary*]
+
+Display the state of
+ospf6d(8)
+Open Shortest Path First OSPFv3 daemon for dynamic links state
+routing protocol for IPv6 on this system.
+
+	nsh(p)/show ospf6
+	% Arguments may be abbreviated
+	
+	  show ospf6 fib        Forward Information Base information
+	  show ospf6 database   Link State Database information
+	  show ospf6 interfaces Interface information
+	  show ospf6 neighbor   Neighbor information
+	  show ospf6 rib        Routing Information Base information
+	  show ospf6 summary    Summary information
+	nsh(p)/
+
+**show rip**
+\[*fib* | *interfaces* | *neighbor* | *rib*]
+
+Display the status of
+ripd(8)
+Routing Information Protocol RIP daemon for dynamic
+distance vector routing protocol on this system.
+
+	nsh(p)/show rip
+	% Arguments may be abbreviated
+	
+	  show rip fib        Forward Information Base information
+	  show rip interfaces Interfaces information
+	  show rip neighbor   Neighbor information
+	  show rip rib        Routing Information Base information
+	nsh(p)/
+
+**show ldp**
+\[*fib* | *interfaces* | *neighbor* | *lib* | *discovery* | *l2vpn*]
+
+Display information on the status of
+ldpd(8)
+Label Distribution protocol LDP routing daemon for MPLS Multi
+Protocol label Switching on this system.
+
+	nsh(p)/show ldp
+	% Arguments may be abbreviated
+	
+	  show ldp fib        Forward Information Base information
+	  show ldp interfaces Interfaces information
+	  show ldp neighbor   Neighbors information
+	  show ldp lib        Label Information Base information
+	  show ldp discovery  Adjacencies information
+	  show ldp l2vpn      Pseudowire information
+	nsh(p)/
+
+**show ike**
+\[*monitor*]
+
+Display Information on the Internet Key Exchange IKEv2 daemon on
+this system.
+
+**show ipsec**
+\[*flows* | *sadb*]
+
+Display IPSECurity information related to either IPSEC flows or the
+Security Association Database on the system.
+
+**show dvmrp**
+\[*igmp* | *interfaces* | *mfc* | *neighbor* | *rib* | *summary*]
+
+Display status information from
+dvmrpd(8)
+the Distance Vector Multicast Routing Protocol (DVMRP) daemon.
+
+	nsh(p)/show dvmrp
+	% Arguments may be abbreviated
+	
+	  show dvmrp igmp       Internet Group Message Protocol information
+	  show dvmrp interfaces Interfaces information
+	  show dvmrp mfc        Multicast Forwarding Cache information
+	  show dvmrp neighbor   Neighbor information
+	  show dvmrp rib        Routing Information Base information
+	  show dvmrp summary    Summary information
+	nsh(p)/
+
+**relay**
+\[*hosts* | *redirects* | *status* | *sessions* | *summary*]
+
+Display status information from
+relayd(8)
+daemon for loadbalancing, TLS termination and content switching.
+
+	nsh(p)/show relay
+	% Arguments may be abbreviated
+	
+	  show relay hosts     hosts information
+	  show relay redirects redirects information
+	  show relay status    status information
+	  show relay sessions  sessions information
+	  show relay summary   summary information
+	nsh(p)/
+
+**show dhcp**
+\[*leases*]
+Display leases recored in the lease database as handed out by
+dhcpd(8)
+Dynamic Host Configuration Protocol (DHCP) daemon.
+
+**show ldap**
+\[*stats*]
+Display statistics from
+ldapd(8)
+Lightweight Directory Access Protocol (LDAP) daemon.
+
 **show monitor**
 
-start an interactive console monitor mode for the system's routing socket.
+Start an interactive console monitor mode for the system's routing socket.
 The monitor displays raw descriptions of the data passing into the kernel's
 routing socket and dumps of the kernel's routing messages to the machine.
 Press enter or control-C to exit this mode.
 
 **show version**
 
-This displays basic information about the host and about NSH, such as
-the version of NSH installed, the system's  uptime and kernel version.
+Display basic version information about the host and about NSH, including,
+ the system's  uptime and kernel version.
 It also shows both the kernel that NSH was compiled under, and the
 current kernel that NSH is running under.
 **nsh**
@@ -3390,19 +3743,20 @@ TODO
 > mg(1),
 > stty(1),
 > vi(1),
+> pf(4),
 > bgpd.conf(5),
 > dhcpd.conf(5),
 > ospf6d.conf(5),
 > ospfd.conf(5),
 > pf.conf(5),
 > relayd.conf(5),
+> resolv.conf(5),
 > shells(5),
 > environ(7),
 > script(7),
-> pf(4),
-> resolv.conf(5),
 > bgpd(8),
 > dhcpd(8),
+> dhcpleased(8),
 > dvmrpd(8),
 > eigrpd(8),
 > ftpd(8),
@@ -3419,9 +3773,11 @@ TODO
 > ospfd(8),
 > pfctl(8),
 > relayd(8),
+> resolvd(8),
 > ripd(8),
 > rad(8),
 > sasyncd(8),
+> slaacd(8),
 > smtpd(8),
 > snmpd(8),
 > sshd(8),
@@ -3446,10 +3802,12 @@ ISBN 0672324903.
 # AUTHORS
 
 This shell was originally designed and written by
-Chris Cappuccio ,
+Chris Cappuccio,
 and is now co-maintained by
-Stefan Sperling and Tom Smyth.
+Stefan Sperling 
+and
+Tom Smyth.
 
 # BUGS
 
-OpenBSD 7.3 - March 9, 2023
+OpenBSD 7.3 - March 12, 2023
