@@ -345,7 +345,9 @@ kernel can accommodate 256 rtables.
 They have a 1:1 relationship with routing domains, except that routing domain 0
 can contain multiple routing tables.
 In addition, routing tables initialized prior to their corresponding
-routing domain, shall be initialised with a routing domain of 0.
+routing domain
+rdomain(4)
+, shall be initialised with a routing domain of 0.
 
 -	e.g. Create a new routing table rdomain 3 create a loopback for rdomain 3.
 
@@ -428,11 +430,17 @@ even though the MAC address is not its own.
 **bridge**
 \[*bridge-name*]
 
-Modify bridge configuration on the named bridge.
+Modify bridge configuration on the named bridge or layer 2
+forwarding interfaces such as,
+bridge(4),
+veb(4),
+tpmr(4).
 See also
 OpenBSD
 manual pages for
-bridge(4)
+bridge(4),
+veb(4),
+tpmr(4)
 and
 ifconfig(8)
 (accessible via the following nsh
@@ -441,8 +449,10 @@ commands):
 	!man bridge
 	!man ifconfig
 
--	e.g. configure bridge settings on bridge1. and display bridge configuration
+-	e.g. configure bridge settings on bridge1, and display bridge configuration
 	help.
+
+E.g show available bridge configuration commands.
 
 	nsh(p)/bridge bridge1
 	nsh(bridge-bridge1)/?
@@ -476,7 +486,76 @@ commands):
 	  protect       Configure protected bridge domains
 	  shutdown      Shutdown bridge
 	  ?             Options
-	
+
+\[no]
+**member**
+\[*interface-name*]
+
+Add a named interface as a member port to the layer 2 bridge device.
+Using the no suffix removes the named interface from the layer 2
+bridge device.
+
+E.g. configure a standard
+bridge(4)
+device called bridge101 and add vlan 101 and vether101 as member ports.
+
+	nsh(p)/bridge bridge101
+	nsh(bridge-bridge101)/member vether101
+	nsh(bridge-bridge101)/member vlan101
+	nsh(bridge-bridge101)/exit
+
+E.g. configure a virtual ethernet bridge
+veb(4)
+device called veb101 and add vlan 101 and vether101 as member ports.
+
+	nsh(p)/bridge veb101
+	nsh(bridge-veb101)/member vether101
+	nsh(bridge-veb101)/member vlan101
+	nsh(bridge-veb101)/exit
+
+E.g. configure a virtual ethernet bridge
+veb(4)
+device called veb101 and add vlan 101 and vether101 as member ports.
+
+	nsh(p)/bridge tpmr101
+	nsh(bridge-tpmr101)/member vether101
+	nsh(bridge-tpmr101)/member vlan101
+	nsh(bridge-tpmr101)/exit
+
+Note
+tpmr(4)
+is a layer 2 mac relay and it does not have layer2 to physical
+interface mac learning capabilities it is simply a relay, its
+purpose is to minimise processing when forwarding packets
+transparently between two and only two interfaces on a machine.
+Consequentially not all bridge configuration commands will be accepted by
+the system.
+If an unsupported command is issued to a tpmr interface the system will
+display the following when rejecting the configuration command
+
+	% Inappropriate ioctl for device
+
+\[no]
+**protected**
+\[*interface-name*]
+
+This command requires that the named interface is already a member
+of the layer 2 bridge device.
+Add the named interface to a protected domain.
+Any member ports in the same bridge in the same protected domain are
+isolated from each other.
+No layer 2 communication is possible between memers ports in the same
+port protection group.
+Protected domains allow for selective port isolation and or private
+vlan functionality.
+
+E.g. enable port isolation between vether101 and vlan101 which are
+member ports of the bridge veb101.
+
+	nsh(p)/bridge veb101
+	nsh(bridge-veb101)/protect vether101 20
+	nsh(bridge-veb101)/protect vlan101 20
+	nsh(bridge-veb101)/exit
 
 \[no]
 **ip6**
@@ -549,7 +628,6 @@ kernel.
 	  mapttl-ip   MPLS mapttl IPv4
 	  mapttl-ip6  MPLS mapttl IPv6
 	  ?           Help
-	
 
 \[no]
 **mpls ttl**
@@ -725,6 +803,10 @@ Reread and apply the OSPF configuration.
 Configure whether or not
 ospfd(8)
 updates the forwarding information base (the active kernel routing tables).
+this is an active control not a persistent configuration setting.
+See "fib-update" in
+ospfd.conf(5)
+for more information.
 The decouple feature is useful for monitoring OSPF networks without affecting
 the routing table of the system.
 OSPF decouple should only be done where there is only one link between the
@@ -1370,11 +1452,17 @@ Display the system's currently assigned hostname.
 
 **show interface**
 \[*interface-name*]
+\[**status**]
 
 Display essential information about the system network interfaces including
 any network bridges / switches.
 show interface without any arguments displays information about all
 interfaces available on the system.
+The
+**status**
+keyword shows a useful summary (including the Name, Admin Status, Link
+state, and Media type) of each hardware and other
+configured network interfaces on the system.
 
 show interface
 *interface-name*
@@ -1485,6 +1573,25 @@ Display information about a specific interface.
 		    media 100baseTX, mediaopt full-duplex
 		    media autoselect
 		
+
+e.g. briefly list the status of all interfaces on the system.
+
+	nsh(p)/show interface status
+	% Name    Status  Link            Media
+	  lo0     up      -
+	  em0     up      active          Ethernet 1000baseT full-duplex
+	  enc0    down    active
+	  pflog0  up      -
+	  tpmr1   up      active
+	  vether1 up      active          Ethernet
+	  vether2 up      active          Ethernet
+	  vether10 up      active          Ethernet
+	  vether11 up      active          Ethernet
+	  bridge101 up      -
+	  vether20 up      active          Ethernet
+	  vether21 up      active          Ethernet
+	  veb201  up      -
+	nsh(p)/
 
 **show autoconf**
 
@@ -2518,15 +2625,25 @@ An interface can be a member of multiple groups.
 **rdomain**
 *routing-domain-number*
 
-Sets the routing domain of an interface.
+Set the
+rdomain(4)
+or routing domain of an interface.
 Note that this command clears all existing ip configuration on the interface.
+Therefore, you should run this command before any configuring any other
+setting on the interface.
 
 \[no]
 **rtlabel**
 \[*rtable-id*]
 
-TODO Set or remove the rtable id on an interface.
-TODO better explanation needed!
+Set or remove the
+rtable(4)
+id on an interface.
+Each
+rdomain(4)
+can contain multiple
+rtable(4)
+this feature allows for policy routing within each rdomain.
 
 \[no]
 **priority**
@@ -2547,7 +2664,11 @@ by adding 8 (RTP\_STATIC) to the interface priority.
 **llpriority**
 *0-7*
 Sets or remove the priority for link layer communications on the interface
-to a value between 0-7 (arp (4), bpf(4), pppoe(4).
+to a value between 0-7
+arp(8)
+ndp(8)
+bpf(4)
+pppoe(4)
 
 	nsh(interface-em0)/llpriority 7
 
@@ -2571,7 +2692,18 @@ value of the interface.
 
 A larger MTU is particularly useful for underlay interfaces which
 encapsulated tunneled traffic traverses or for features which stack tags,
-such as PPPoE, MPLS tagging and QinQ (svlan) tagging.
+such as
+pppoe(4),
+vxlan(4),
+etherip(4),
+eoip(4),
+gre(4),
+vlan(4),
+QinQ, svlan or tagging or QinQ (svlan) tagging and MPLS devices such as
+mpe(4),
+mpip(4),
+and
+mpw(4).
 
 nsh(interface-vr0)/mtu 1600
 
@@ -2609,7 +2741,9 @@ Each different interface type uses link flags for different purposes.
 \[no]
 **arp**
 
-Enable or disable Address Resolution Protocol ARP on the interface.
+Enable or disable
+arp(8)
+Address Resolution Protocol ARP on the interface.
 (Enabled by default.)
 
 	nsh(interface-fxp0)/arp
@@ -2843,22 +2977,29 @@ of payload:
 \[no]
 **vnetid** \[0-16777215 | 1-4094]
 
-Set or remove the 24 bit virtual network identifier tag.
-Virtual network identifier tags are typically used in large multi tenant VXLAN
-multiple routing domain environments.
+On a
+vxlan(4)
+interface, set or remove the 24 bit virtual network identifier VNI tag.
+Virtual network identifier tags are typically used in large multi
+tenant VXLAN multiple routing domain environments and have an
+acceptable range of 0-16777215.
+
+On a
+vlan(4)
+interface, set or remove the VLAN ID in IEEE 802.1Q vlan tag
 If vnetid invoked inside a vlan interface the acceptable range is the
-standard 12-bit vlan id 1-4094 of the IEEE 802.1Q VLAN tag.
+standard 12-bit vlan id 1-4094.
 
-E.g. set gre1 vnetid to 8192.
+E.g. set vxlan100 vnetid to 8192.
 
-	nsh(interface-gre1)/vnetid 8192
+	nsh(interface-vxlan100)/vnetid 8192
 
 \[no]
 **vnetflowid**
 
 Allow or disallow the interface to use a portion of the virtual network
 identifier space as a flow identifier.
-This allowOBs loadbalancing of the encapsulated traffic over multiple links.
+This allows loadbalancing of the encapsulated traffic over multiple links.
 
 E.g. enable vnetflowid load balancing for gre1.
 
@@ -2868,7 +3009,9 @@ E.g. enable vnetflowid load balancing for gre1.
 **parent**
 *parent-interface*
 
-Set or remove the parent interface for a vlan interface
+Set or remove the parent interface for a
+vlan(4)
+interface.
 
 E.g. set the parent interface of vlan1024 to em0.
 
@@ -2879,14 +3022,16 @@ E.g. set the parent interface of vlan1024 to em0.
 *pair-interface-name*
 
 Set or remove patch (layer1+ connection) between current interface and another
-pair(4) interface.
+pair(4)
+interface.
 A patch is a CPU efficient way of forwarding packets between two
 pair(4)
 interfaces, the forwarding mechanisim is layer1 like a cable what is sent
 by one
 pair(4)
-interface is recived by the other pair(4) interface and vice
-versa.
+interface is recived by the other
+pair(4)
+interface and vice versa.
 Patch can only connect two
 pair(4)
 interfaces, no other interface types are supported.
@@ -2947,7 +3092,11 @@ neighbour-ip should be set to the ip address of the PWE3 neighbor.
 
 Enable or disable the use of PWE3 Control Word.
 The control word is used to facilitate fragmentation across mpls packets.
-This option supported on the mpip(4) and mpw(4) interfaces.
+This option supported on the
+mpip(4)
+and
+mpw(4)
+interfaces.
 
 E.g. enable control word on an mpls pseudo wire interface mpw1.
 
@@ -3196,7 +3345,9 @@ nsh(interface-carp0)/balancing ip
 \[**sender** *sender-ip* **receiver** *receiver-ip:port*]
 \[**version** *5* | *9* | *10*]
 
-Set or remove pflow export to a pflow interface.
+Set or remove pflow export to a
+pflow(4)
+interface.
 plfow without arguments displays command help.
 To set a up a pflow export the sender-ip and receiver-ip:port must be specified.
 The specified pflow sender-ip address must exist on an interface on the
@@ -3216,7 +3367,9 @@ the pflow interface and packets sent out to the flow receiver.
 I.e. if a packet with 30 flows on pflow, then the same 30 flows were sent out
 to the receiver.
 
-pflow command is valid only on a pflow(4) interface.
+pflow command is valid only on a
+pflow(4)
+interface.
 
 E.g. to setup a pflow export from 10.1.1.1 to an IPFIX flow collector
 listening on another server on 10.1.1.2 port 4739.
@@ -3236,11 +3389,13 @@ E.g to set debugging on a carp0 interface.
 	nsh(interface-carp0)/debug
 
 \[no]
-**dhclrelay**
+**dhcrelay**
 \[*dhcp-server-ip*]
 
-Set or remove dhcp relay service on the selected interface.
-The dhcrelay service listens on the selected interface for broadcast
+Set or remove dhcp relay agent on the selected interface.
+The
+dhcrelay(8)
+service listens on the selected interface for broadcast
 dhcp requests and then wrap the recieved broadcast request in a unicast ip
 packet and send it to a DHCP server specified by dhcp-server-ip.
 
@@ -3386,13 +3541,17 @@ No addresses are allowed by default.
 
 **wgkey**
 \[*privatekey*]
-Set the private key of the current wireguard interface.
+Set the private key of the current
+wg(4)
+wireguard interface.
 When
 **wgkey**
 is run without an argument a new wireguard key is generated for the interface.
 The privatekey is 32 bytes and base64-encoded.
 
-E.g. set the private key of wireguard interface wg0 to a specific key.
+E.g. set the private key of
+wg(4)
+wireguard interface wg0 to a specific key.
 
 	nsh(p)/interface wg0
 	
@@ -3424,9 +3583,11 @@ The routing table choice is made using rtable-id which would be a value
 between 0 and 255 on a default
 OpenBSD
 kernel.
-The routing domain of the rtable does not need be in the same routing domain
+The routing domain of the wgrtable does not need be in the same routing domain
 to which the interface is attached.
-wgrtable configures which rdomain the interface's tunnelled traffic appears.
+wgrtable configures which
+rdomain(4)
+the interface's tunnelled traffic appears.
 
 E.g. set wireguard interface wg0  routing table to routing domain 5.
 
@@ -3802,12 +3963,12 @@ ISBN 0672324903.
 # AUTHORS
 
 This shell was originally designed and written by
-Chris Cappuccio,
+Chris Cappuccio ,
 and is now co-maintained by
 Stefan Sperling 
 and
-Tom Smyth.
+Tom Smyth .
 
 # BUGS
 
-OpenBSD 7.3 - March 12, 2023
+OpenBSD 7.3 - March 15, 2023
