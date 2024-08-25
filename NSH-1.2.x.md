@@ -4627,6 +4627,5 @@ Stefan Sperling &lt;[stsp@openbsd.org](mailto:stsp@openbsd.org)&gt;
 and
 Tom Smyth &lt;[tom.smyth@wirelessconnect.eu](mailto:tom.smyth@wirelessconnect.eu)&gt;.
 
-# BUGS
-
-OpenBSD 7.6 - April 9, 2023
+# OS
+OpenBSD 7.5 April 2024
